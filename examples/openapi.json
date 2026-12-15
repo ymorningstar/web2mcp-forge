@@ -1,0 +1,1 @@
+{"openapi":"3.1.0","info":{"title":"Transit API","version":"1.0"},"paths":{"/stops":{"get":{"summary":"List tram stops","parameters":[{"name":"line","in":"query","required":false,"schema":{"type":"string"}}],"responses":{"200":{"content":{"application/json":{"schema":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}}}}}}}}}}}}

@@ -1,0 +1,2 @@
+<!doctype html><html><head><title>Transit Dashboard</title></head><body><h1>Transit</h1><div id="out">loading</div>
+<script>fetch('/api/stops').then(r=>r.json()).then(d=>{document.querySelector('#out').textContent=d.length+' stops';});</script></body></html>

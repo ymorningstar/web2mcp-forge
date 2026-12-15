@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Cairo Transit Notes</title>
+<item><title>Tram 28 timetable change</title><link>https://example.com/tram-28</link><pubDate>Mon, 15 Dec 2026 06:00:00 GMT</pubDate><description>The 6:52 service now leaves four minutes earlier.</description></item>
+<item><title>Bakery stop boardings</title><link>https://example.com/boardings</link><pubDate>Sun, 14 Dec 2026 07:00:00 GMT</pubDate><description>March boardings rose 9 percent year over year.</description></item>
+</channel></rss>
