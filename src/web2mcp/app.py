@@ -8,6 +8,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from .discover import discover
+from .providers import PROVIDERS, Router, catalog_payload
+from .vault import Vault
 from .generate import export_bundle, openapi_document, mcp_server_source
 from .models import Discovery
 
@@ -44,6 +46,20 @@ def discovery_payload(discovery: Discovery) -> dict:
 def create_app(ui_dir: str | None = None) -> FastAPI:
     app = FastAPI(title="web2mcp-forge", version="0.1.0")
     bundles = Path(os.environ.get("WEB2MCP_EXPORTS", "exports")); bundles.mkdir(parents=True, exist_ok=True)
+    pass_path = bundles / ".vault-passphrase"
+    passphrase = os.environ.get("WEB2MCP_VAULT_PASSPHRASE")
+    if not passphrase:
+        if pass_path.exists():
+            passphrase = pass_path.read_text(encoding="utf-8").strip()
+        else:
+            import secrets
+            passphrase = secrets.token_urlsafe(32)
+            pass_path.parent.mkdir(parents=True, exist_ok=True)
+            pass_path.write_text(passphrase, encoding="utf-8")
+            try: pass_path.chmod(0o600)
+            except OSError: pass
+    vault = Vault(str(bundles / "providers.vault.db"), passphrase)
+    provider_router = Router(vault, str(bundles / "usage.db"))
     cache: dict[str, tuple[float, Discovery]] = {}
     ui = Path(ui_dir or "ui/dist")
 
@@ -90,6 +106,26 @@ def create_app(ui_dir: str | None = None) -> FastAPI:
         if not path.is_file():
             raise HTTPException(status_code=404, detail="bundle not found")
         return FileResponse(path, filename=f"web2mcp-{bundle_id}.zip", media_type="application/zip")
+
+    @app.get("/api/providers")
+    async def providers():
+        configured = set(vault.provider_ids())
+        return JSONResponse({"providers": [{**p, "configured": p["id"] in configured} for p in catalog_payload()], "usage": provider_router.usage()})
+
+    @app.post("/api/providers/{provider_id}/key")
+    async def provider_key(provider_id: str, body: dict):
+        key = str(body.get("api_key", ""))
+        if not key or provider_id not in {p.id for p in PROVIDERS}:
+            raise HTTPException(status_code=422, detail="unknown provider or empty key")
+        vault.set_key(provider_id, key)
+        return JSONResponse({"ok": True, "redacted": Vault.redact(key)})
+
+    @app.get("/api/providers/{provider_id}/discover")
+    async def provider_discover(provider_id: str, base_url: str | None = None):
+        try:
+            return JSONResponse(await provider_router.discover_models(provider_id, base_url=base_url))
+        except Exception as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
 
     @app.get("/api/verification")
     async def verification():
