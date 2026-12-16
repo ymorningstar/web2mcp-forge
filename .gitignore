@@ -9,3 +9,7 @@ reports/
 exports/
 *.db
 .env
+
+build/
+dist/
+*.zip
