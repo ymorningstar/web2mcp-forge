@@ -46,6 +46,10 @@ flowchart LR
     wall["login / 2FA / CAPTCHA"] --> blocked["BLOCKED_BY_VERIFICATION<br/>human completes it"]
 ```
 
+## Windows download
+
+**[Download web2mcp-forge v0.2.0](https://github.com/ymorningstar/web2mcp-forge/releases/latest)** — `Web2MCPForge-windows-x64.zip` is a PyInstaller desktop launcher: Schema Studio opens locally with no terminal. Human-verification boundaries remain unchanged.
+
 ## Quickstart
 
 ```bash

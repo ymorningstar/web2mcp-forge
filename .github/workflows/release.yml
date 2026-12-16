@@ -1,0 +1,33 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Build UI and package
+        run: |
+          cd ui
+          npm ci
+          npm run build
+          cd ..
+          pip install -e ".[dev]" pyinstaller
+          pyinstaller --clean --noconfirm desktop.spec
+          Compress-Archive -Path dist/Web2MCPForge.exe -DestinationPath Web2MCPForge-windows-x64.zip
+          Get-FileHash Web2MCPForge-windows-x64.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  Web2MCPForge-windows-x64.zip" } | Out-File SHA256SUMS.txt -Encoding ascii
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${{ github.ref_name }}" Web2MCPForge-windows-x64.zip SHA256SUMS.txt --title "web2mcp-forge ${{ github.ref_name }}" --notes "Windows desktop launcher for the authorized-site to OpenAPI 3.1 + FastMCP compiler. Human verification remains a person's job; no CAPTCHA bypass."

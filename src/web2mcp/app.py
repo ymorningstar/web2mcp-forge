@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, shutil, time, uuid
+import json, os, shutil, time, uuid
 from pathlib import Path
 from typing import Any
 from fastapi import FastAPI, HTTPException
@@ -43,7 +43,7 @@ def discovery_payload(discovery: Discovery) -> dict:
 
 def create_app(ui_dir: str | None = None) -> FastAPI:
     app = FastAPI(title="web2mcp-forge", version="0.1.0")
-    bundles = Path("exports"); bundles.mkdir(exist_ok=True)
+    bundles = Path(os.environ.get("WEB2MCP_EXPORTS", "exports")); bundles.mkdir(parents=True, exist_ok=True)
     cache: dict[str, tuple[float, Discovery]] = {}
     ui = Path(ui_dir or "ui/dist")
 
