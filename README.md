@@ -48,7 +48,7 @@ flowchart LR
 
 ## Windows download
 
-**[Download web2mcp-forge v0.2.0](https://github.com/ymorningstar/web2mcp-forge/releases/latest)** — `Web2MCPForge-windows-x64.zip` is a PyInstaller desktop launcher: Schema Studio opens locally with no terminal. Human-verification boundaries remain unchanged.
+**[Download web2mcp-forge v0.2.1](https://github.com/ymorningstar/web2mcp-forge/releases/latest)** — `Web2MCPForge-windows-x64.zip` is a PyInstaller desktop launcher: Schema Studio opens locally with no terminal. Human-verification boundaries remain unchanged.
 
 ## Quickstart
 
