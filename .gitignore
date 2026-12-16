@@ -13,3 +13,6 @@ exports/
 build/
 dist/
 *.zip
+
+SHA256SUMS.txt
+*-windows-x64.zip
